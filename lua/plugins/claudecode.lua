@@ -1,28 +1,19 @@
 -- Run Claude through the sandbox launcher instead of a bare `claude`, mirroring
--- the claude-internet function in ~/.zshrc.
+-- the claude-local function in ~/.zshrc.
 local sandbox = vim.fn.expand("~/.claude-sandbox")
-local config_dir = sandbox .. "/config-internet"
+local config_dir = sandbox .. "/config-local"
 local lock_dir = config_dir .. "/ide"
 
--- claude-internet.sh uses the blocklist profile, which (unlike the local/aws
--- ones) grants no localhost access at all, so every port has to be named up
--- front: 9001 for a dev server, plus the range claudecode.nvim picks its
--- websocket port from. It needs to be a range rather than one pinned port
--- because each Neovim instance starts its own server and names its lock file
--- after the port: on a shared port the second instance cannot bind, and the
--- first one to quit deletes the lock the other is still using.
+-- The range claudecode.nvim picks its websocket port from. It needs to be a
+-- range rather than one pinned port because each Neovim instance starts its own
+-- server and names its lock file after the port: on a shared port the second
+-- instance cannot bind, and the first one to quit deletes the lock the other is
+-- still using. No per-port sandbox grant is needed - claude-local.sh's profile
+-- already passes --allow-localhost-any, which covers these and a dev server.
 local PORT_MIN, PORT_MAX = 10101, 10105
 
 local flags = {
-  sandbox .. "/claude-internet.sh",
-  "--allow-localhost 9001",
-}
-
-for port = PORT_MIN, PORT_MAX do
-  table.insert(flags, "--allow-localhost " .. port)
-end
-
-vim.list_extend(flags, {
+  sandbox .. "/claude-local.sh",
   -- The lock file below carries the auth token Claude needs to open the
   -- websocket, and cplt blocks the config dir it sits in by default.
   "--allow-read " .. lock_dir,
@@ -37,7 +28,7 @@ vim.list_extend(flags, {
   -- The launcher hands its arguments to cplt, so anything claudecode.nvim
   -- appends (--resume, --continue) needs this to reach Claude itself.
   "--",
-})
+}
 
 -- Both terminal providers need this plain and absolute: the native one splits on
 -- spaces and spawns without a shell, so quoting or `~` would end up literal.
