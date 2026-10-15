@@ -1,0 +1,20 @@
+#!/bin/sh
+# Called by lazygit as its edit command (see lua/plugins/lazygit.lua). Hands the
+# file to LazygitEdit() in the parent Neovim instead of letting `nvim --remote`
+# open it in whatever window happens to be focused.
+# Usage: lazygit-edit <file> [line]
+
+case "$1" in
+  /*) file=$1 ;;
+  *) file=$PWD/$1 ;;
+esac
+
+line=${2:-0}
+case "$line" in
+  '' | *[!0-9]*) line=0 ;;
+esac
+
+# Single quotes are doubled inside a Vim single-quoted string.
+escaped=$(printf '%s' "$file" | sed "s/'/''/g")
+
+exec nvim --server "$NVIM" --remote-expr "v:lua.LazygitEdit('$escaped', $line)" >/dev/null
