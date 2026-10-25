@@ -128,6 +128,28 @@ local function focus_editor_window()
   end
 end
 
+-- Snacks' zoom only acts on the current window, so focus the Claude pane first
+-- (opening it if it is hidden) and zoom that. Calling it again from inside the
+-- zoomed pane restores the split.
+local function toggle_claude_zoom()
+  local bufnr = require("claudecode.terminal").get_active_terminal_bufnr()
+  if bufnr and vim.api.nvim_get_current_buf() ~= bufnr then
+    local win = vim.fn.bufwinid(bufnr)
+    if win ~= -1 then
+      vim.api.nvim_set_current_win(win)
+    else
+      bufnr = nil
+    end
+  end
+  if not bufnr then
+    vim.cmd("ClaudeCodeFocus")
+  end
+  vim.schedule(function()
+    Snacks.zen.zoom()
+    vim.cmd("startinsert")
+  end)
+end
+
 return {
   "coder/claudecode.nvim",
   init = function()
@@ -137,6 +159,11 @@ return {
     -- the sandboxed Claude never looks, and the IDE handshake never completes.
     vim.env.CLAUDE_CONFIG_DIR = config_dir
   end,
+  keys = {
+    -- Same key as inside the pane, so one shortcut works everywhere. It shadows
+    -- Vim's <C-q> alias for visual block mode; <C-v> still does that.
+    { "<C-q>", toggle_claude_zoom, desc = "Zoom Claude pane" },
+  },
   opts = function(_, opts)
     -- Resolved on load rather than at startup, so the port is still free by the
     -- time the server binds it. Every port it can return is granted above.
@@ -169,6 +196,9 @@ return {
             expr = true,
             desc = "Double escape back to the editor",
           },
+          -- The global <C-q> is a normal-mode map, and the pane sits in
+          -- terminal mode, so it needs its own copy here.
+          claude_zoom = { "<C-q>", toggle_claude_zoom, mode = "t", desc = "Zoom Claude pane" },
         },
       },
     })
