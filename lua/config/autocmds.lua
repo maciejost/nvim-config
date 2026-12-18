@@ -19,3 +19,7 @@ vim.api.nvim_create_autocmd("FileChangedShellPost", {
     vim.notify("File changed on disk. Buffer reloaded.", vim.log.levels.INFO)
   end,
 })
+
+-- Listen on a per-herdr-workspace socket so bin/nvim-open, run from another
+-- pane (e.g. Claude Code), can open files here.
+require("config.remote").start()

@@ -1,0 +1,66 @@
+#!/bin/sh
+# Open a file in the Neovim running in this herdr workspace (see
+# lua/config/remote.lua), at a line and column if given, and focus its pane.
+# Usage: nvim-open <file>[:line[:col]]
+#        nvim-open <file> [line [col]]
+#        nvim-open --socket    print the socket path for this workspace
+
+die() {
+  echo "nvim-open: $*" >&2
+  exit 1
+}
+
+# Must match M.socket_path() in lua/config/remote.lua.
+socket_path() {
+  ws=${HERDR_WORKSPACE_ID:-}
+  case ${HERDR_PANE_ID:-} in
+    *:*) [ -n "$ws" ] || ws=${HERDR_PANE_ID%%:*} ;;
+  esac
+  if [ -n "$ws" ]; then
+    key=$(printf '%s' "$ws" | tr -c 'A-Za-z0-9_-' '_')
+  else
+    root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$(pwd -P)
+    if command -v sha256sum >/dev/null 2>&1; then
+      hash=$(printf '%s' "$root" | sha256sum)
+    else
+      hash=$(printf '%s' "$root" | shasum -a 256)
+    fi
+    key=dir-$(printf '%s' "$hash" | cut -c1-12)
+  fi
+  printf '%s\n' "${XDG_STATE_HOME:-$HOME/.local/state}/${NVIM_APPNAME:-nvim}/remote/$key.sock"
+}
+
+[ $# -ge 1 ] || die "usage: nvim-open <file>[:line[:col]] | <file> [line [col]]"
+sock=$(socket_path)
+if [ "$1" = --socket ]; then
+  echo "$sock"
+  exit 0
+fi
+
+file=$1
+line=${2:-}
+col=${3:-}
+# Peel up to two trailing ":<number>" parts off, unless the name really ends that way.
+if [ $# -eq 1 ] && [ ! -e "$file" ]; then
+  for _ in 1 2; do
+    n=${file##*:}
+    [ "$n" != "$file" ] || break
+    case $n in '' | *[!0-9]*) break ;; esac
+    file=${file%:*}
+    col=$line
+    line=$n
+  done
+fi
+case $line in '' | *[!0-9]*) line=0 ;; esac
+case $col in '' | *[!0-9]*) col=0 ;; esac
+case $file in
+  /*) ;;
+  *) file=$PWD/$file ;;
+esac
+
+[ -S "$sock" ] || die "no Neovim is listening for this workspace ($sock)"
+
+# Single quotes are doubled inside a Vim single-quoted string.
+escaped=$(printf '%s' "$file" | sed "s/'/''/g")
+nvim --server "$sock" --remote-expr "v:lua.NvimOpen('$escaped', $line, $col)" >/dev/null 2>&1 ||
+  die "Neovim at $sock is not responding (stale socket, or no access from a sandbox?)"
