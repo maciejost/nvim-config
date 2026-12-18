@@ -1,6 +1,6 @@
 -- Disable markdownlint for markdown files.
--- The LazyVim `lang.markdown` extra wires markdownlint-cli2 into three places:
--- nvim-lint, none-ls diagnostics, and conform (as a lint-autofix formatter).
+-- The LazyVim `lang.markdown` extra wires markdownlint-cli2 into nvim-lint and
+-- conform (as a lint-autofix formatter).
 local function strip_markdownlint(list)
   return vim.tbl_filter(function(name)
     return name ~= "markdownlint-cli2"
@@ -15,16 +15,6 @@ return {
       opts.linters_by_ft = opts.linters_by_ft or {}
       opts.linters_by_ft["markdown"] = {}
       opts.linters_by_ft["markdown.mdx"] = {}
-    end,
-  },
-
-  {
-    "nvimtools/none-ls.nvim",
-    optional = true,
-    opts = function(_, opts)
-      opts.sources = vim.tbl_filter(function(source)
-        return source.name ~= "markdownlint-cli2"
-      end, opts.sources or {})
     end,
   },
 

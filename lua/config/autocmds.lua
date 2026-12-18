@@ -1,24 +1,13 @@
 -- Autocmds are automatically loaded on the VeryLazy event
 -- Default autocmds that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/autocmds.lua
---
--- Add any additional autocmds here
--- with `vim.api.nvim_create_autocmd`
---
--- Or remove existing autocmds by their group name (which is prefixed with `lazyvim_` for the defaults)
--- e.g. vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
---
-vim.api.nvim_create_autocmd("BufWritePre", {
-  pattern = { "*.js", "*.ts", "*.json", "*.md", "*.yaml" },
-  callback = function()
-    vim.lsp.buf.format()
-  end,
-})
 
--- Auto-reload buffers when files are changed externally (e.g. by Claude Code)
-vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHoldI" }, {
+-- Pick up edits made by Claude Code in another pane. LazyVim only runs
+-- :checktime on FocusGained/TermClose/TermLeave, which miss changes made while
+-- Neovim keeps focus or when the terminal doesn't report focus events.
+vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "CursorHoldI" }, {
   group = vim.api.nvim_create_augroup("auto_reload", { clear = true }),
   callback = function()
-    if vim.fn.mode() ~= "c" then
+    if vim.fn.mode() ~= "c" and vim.fn.getcmdwintype() == "" then
       vim.cmd("checktime")
     end
   end,

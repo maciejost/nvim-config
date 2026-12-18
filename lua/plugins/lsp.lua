@@ -20,12 +20,6 @@ return {
     opts = {
       servers = {
         eslint = {
-          settings = {
-            -- Lint as you type instead of only on save
-            run = "onType",
-            -- Report on files that are ignored by .eslintignore / ignores
-            quiet = false,
-          },
           -- Root the server at the nearest ESLint config instead of the
           -- monorepo lockfile root. lspconfig's default roots every package at
           -- the workspace root, so a single server process loads several
