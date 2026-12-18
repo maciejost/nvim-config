@@ -24,18 +24,8 @@ Inline blame for the current line is on; toggle it with
 `:Gitsigns toggle_current_line_blame`. Files changed on disk are reloaded
 automatically.
 
-## Opening files from other panes
-
-Neovim listens on a socket per herdr workspace (`lua/config/remote.lua`).
-From another pane in the same workspace:
-
-```sh
-~/.config/nvim/bin/nvim-open src/app.ts:42      # or: nvim-open <file> [line [col]]
-~/.config/nvim/bin/nvim-open --socket           # print the socket path
-```
-
-The file opens in an editor window and the Neovim pane gets focus. Lazygit's
-edit command (`e`) uses the same window logic via `bin/lazygit-edit`.
+Lazygit's edit command (`e`) opens files in an editor window via
+`bin/lazygit-edit`.
 
 ## Theme
 
