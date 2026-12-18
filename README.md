@@ -13,9 +13,9 @@ typescript language extras.
 
 | Key | Action |
 | --- | --- |
-| `<leader>gv` | Diffview of uncommitted changes (toggle) |
+| `<leader>gv` | Diffview of uncommitted changes (toggles in the current tab) |
 | `<leader>gV` | Diffview history of the current file |
-| `<leader>gm` | Diffview of the branch against its base (`origin/HEAD`, else main/master) |
+| `<leader>gm` | Diffview of the branch against its base (`origin/HEAD`, else main/master; toggle) |
 | `<leader>ghb` / `<leader>ghB` | Blame line / buffer |
 | `<leader>gp` / `<leader>gi` | Octo: list PRs / issues (`:Octo pr checkout`, `:Octo review start`) |
 | `<leader>cs` | Symbol outline |

@@ -33,10 +33,10 @@ return {
     {
       "<leader>gv",
       function()
-        if next(require("diffview.lib").views) == nil then
-          vim.cmd("DiffviewOpen")
-        else
+        if require("diffview.lib").get_current_view() then
           vim.cmd("DiffviewClose")
+        else
+          vim.cmd("DiffviewOpen")
         end
       end,
       desc = "Diffview (toggle)",
@@ -45,6 +45,9 @@ return {
     {
       "<leader>gm",
       function()
+        if require("diffview.lib").get_current_view() then
+          return vim.cmd("DiffviewClose")
+        end
         local base, root = base_ref()
         if not base then
           vim.notify("No base branch found (origin/HEAD, main, master)", vim.log.levels.WARN, { title = "Diffview" })
@@ -52,8 +55,18 @@ return {
         end
         vim.cmd("DiffviewOpen " .. base .. "...HEAD -C" .. vim.fn.fnameescape(root))
       end,
-      desc = "Diffview vs main",
+      desc = "Diffview vs main (toggle)",
     },
   },
-  opts = {},
+  opts = {
+    -- Old side shows removed lines in red instead of green, and filler lines
+    -- (where the other side has text) as plain blank space.
+    enhanced_diff_hl = true,
+    hooks = {
+      diff_buf_win_enter = function()
+        vim.opt_local.relativenumber = false
+        vim.opt_local.fillchars:append({ diff = " " })
+      end,
+    },
+  },
 }

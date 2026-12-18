@@ -9,6 +9,14 @@ return {
       -- leave it unpainted here too and the editor blends in with them.
       transparent_background = true,
       float = { transparent = true },
+      -- The default added/removed tints are so faint they read as grey.
+      custom_highlights = function(C)
+        local U = require("catppuccin.utils.colors")
+        return {
+          DiffAdd = { bg = U.darken(C.green, 0.25, C.base) },
+          DiffDelete = { bg = U.darken(C.red, 0.25, C.base) },
+        }
+      end,
     },
     init = function()
       -- A light terminal or system appearance flips 'background', and Neovim's
