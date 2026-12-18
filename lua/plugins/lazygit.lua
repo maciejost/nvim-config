@@ -1,6 +1,6 @@
 -- Snacks runs lazygit with the "nvim-remote" edit preset, which quits lazygit
 -- and then calls `nvim --remote <file>`. That opens the file in whichever window
--- has focus once the float is gone - often the explorer or the Claude pane - so
+-- has focus once the float is gone - often the explorer or a terminal - so
 -- the file replaces the sidebar. Routing `e` through LazygitEdit() instead opens
 -- it in a real editor window and leaves the sidebars alone.
 local script = vim.fn.stdpath("config") .. "/bin/lazygit-edit"
