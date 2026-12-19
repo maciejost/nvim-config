@@ -1,4 +1,4 @@
-# Copilot instructions
+# Agent instructions
 
 Personal [LazyVim](https://lazyvim.github.io) config. Neovim here is mainly for reading, reviewing and small edits, so the config is deliberately small. Add plugins only when they serve reading/reviewing.
 
